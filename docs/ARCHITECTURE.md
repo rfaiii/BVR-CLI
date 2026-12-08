@@ -11,6 +11,17 @@ sessions, tools, models, project files, and local state plug into it through
 explicit boundaries. A user should be able to see what the system knows, choose
 what it can do, and recover from every operation.
 
+## Rex Commander integration boundary
+
+The selected cross-product design keeps Commander as the canonical owner of
+project/task coordination and its planned event ledger; BVR-CLI remains a
+workspace/client and native-agent runtime, and REX remains authoritative for
+execution. BVR↔Commander task assignment is planned and not implemented. The
+in-process subagent tool is session-bound, while NODE is a distinct device
+command/files/streaming feature; neither is an external Commander task protocol.
+See the [integration guide](../../REX_COMMANDER/BVR_REX_INTEGRATION.md) in the
+paired local checkout for current statuses and the intended message route.
+
 ## System diagram
 
 ```mermaid

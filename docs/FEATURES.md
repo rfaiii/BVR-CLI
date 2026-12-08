@@ -3,6 +3,11 @@
 This document is the canonical feature inventory for BVR-CLI. It is intended
 for beta marketing, release notes, onboarding copy, and internal triage.
 
+For cross-product boundaries and the planned BVR↔Commander protocol, see the
+[Rex Commander integration guide](../../REX_COMMANDER/BVR_REX_INTEGRATION.md)
+in the paired local checkout. The BVR features listed here are not thereby
+integrated into Commander; no BVR task-assignment adapter is implemented.
+
 ## Core experience
 
 - Terminal-native interactive assistant powered by Bubble Tea.
@@ -125,7 +130,7 @@ for beta marketing, release notes, onboarding copy, and internal triage.
 - Inline editors inside dialogs
 - Bang-mode shell execution from the editor
 - Shift+Enter for multiline input
-- **CREATE FILE** button on the landing screen and `ctrl+n` in the File Finder to create new files
+- `ctrl+n` in the File Finder to create new files
 - **Web Browser** (`ctrl+b` or the browser icon button) to fetch and read articles from URLs
 
 ## Web browsing
@@ -140,7 +145,7 @@ for beta marketing, release notes, onboarding copy, and internal triage.
 
 ## File creation
 
-- **CREATE FILE** button on the landing screen (paper icon) and `ctrl+n` in the File Finder to create new files
+- `ctrl+n` in the File Finder to create new files
 - Opens the file picker dialog (`New File`) for browsing and creating files
 - Click **[X]** in the upper-right corner, press `esc`, or click outside the panel to close
 - Click-away-to-dismiss works on all dialogs (File Finder, Commands, Browser, and New File)
@@ -219,4 +224,7 @@ Use this section to review the list before marketing or beta release.
 -
 
 ### User help / onboarding gaps
--
+- The first-run tour has no picture for Notifications, and the File Finder step
+  still shows the command-palette capture; three of the four existing captures
+  also predate the removal of the `CREATE FILE` button. See
+  [UI.md](UI.md#first-run-tour-media) for the asset inventory and capture guide.

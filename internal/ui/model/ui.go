@@ -265,18 +265,17 @@ type UI struct {
 	keyMap KeyMap
 	keyenh tea.KeyboardEnhancementsMsg
 
-	dialog               *dialog.Overlay
-	fileBrowser          *dialog.FileBrowser
-	browser              *dialog.Browser
-	status               *Status
-	resourceSample       resourceSnapshotMsg
-	resourceReady        bool
-	resourceCPU          float64
-	resourceRAM          float64
-	finderButtonRect     image.Rectangle
-	commandButtonRect    image.Rectangle
-	createFileButtonRect image.Rectangle
-	imageButtonRect      image.Rectangle
+	dialog            *dialog.Overlay
+	fileBrowser       *dialog.FileBrowser
+	browser           *dialog.Browser
+	status            *Status
+	resourceSample    resourceSnapshotMsg
+	resourceReady     bool
+	resourceCPU       float64
+	resourceRAM       float64
+	finderButtonRect  image.Rectangle
+	commandButtonRect image.Rectangle
+	imageButtonRect   image.Rectangle
 
 	// sidebarBeaverFrame is the exact mascot string that was composed into
 	// sidebarLogo by the last cacheSidebarLogo call. drawSidebar measures this
@@ -1249,15 +1248,6 @@ func (m *UI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if image.Pt(msg.X, msg.Y).In(m.finderButtonRect) {
 				cmds = append(cmds, m.playAudio("File Finder", "Open file finder", "quick-notify-01"))
 				if cmd := m.openFileBrowserDialog(); cmd != nil {
-					cmds = append(cmds, cmd)
-				}
-				return m, tea.Batch(cmds...)
-			}
-			if image.Pt(msg.X, msg.Y).In(m.createFileButtonRect) {
-				cmds = append(cmds, m.playAudio("Create File", "Open create file", "quick-notify-02"))
-				dlg, cmd := dialog.NewCreateFile(m.com, m.projectSource)
-				m.dialog.OpenDialog(dlg)
-				if cmd != nil {
 					cmds = append(cmds, cmd)
 				}
 				return m, tea.Batch(cmds...)

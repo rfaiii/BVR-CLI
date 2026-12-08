@@ -152,6 +152,37 @@ func TestFileBrowserLoadErrorIsVisible(t *testing.T) {
 	require.Equal(t, "Metadata: unavailable", f.metadata)
 }
 
+func TestFileBrowserKeepsBottomInsetAboveStatusRows(t *testing.T) {
+	t.Parallel()
+	for _, size := range []image.Point{{X: 120, Y: 32}, {X: 100, Y: 24}, {X: 80, Y: 16}} {
+		t.Run(fmt.Sprintf("%dx%d", size.X, size.Y), func(t *testing.T) {
+			t.Parallel()
+			theme := styles.DarkBvrTheme()
+			f := &FileBrowser{
+				com:     &common.Common{Styles: &theme},
+				dir:     "/project",
+				entries: []fileBrowserEntry{{name: "main.go", path: "/project/main.go"}},
+			}
+			scr := uv.NewScreenBuffer(size.X, size.Y)
+			f.Draw(scr, image.Rect(0, 0, size.X, size.Y))
+
+			// The panel is pinned to a fixed top inset and stops a couple of
+			// rows above the terminal's last line, where the app draws its
+			// help and CPU/RAM rows.
+			require.Equal(t, finderTopInset, f.panelRect.Min.Y)
+			require.Equal(t, size.Y-finderBottomInset, f.panelRect.Max.Y)
+			require.LessOrEqual(t, f.panelRect.Max.Y-1, size.Y-2)
+
+			// Lip Gloss Width/Height take the outer box size. Passing the
+			// content size there made the fixed rows wrap into extra lines, so
+			// the panel grew past its draw rectangle and lost its bottom border.
+			rows := strings.Split(scr.Render(), "\n")
+			require.Contains(t, rows[f.panelRect.Min.Y], "╭")
+			require.Contains(t, rows[f.panelRect.Max.Y-1], "╰")
+		})
+	}
+}
+
 func TestFileBrowserDrawStaysInsideScreenBounds(t *testing.T) {
 	t.Parallel()
 	for _, size := range []image.Point{{X: 120, Y: 32}, {X: 42, Y: 10}, {X: 12, Y: 6}} {

@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "1.2.9",
+    [string]$Version = "1.3.0",
     [string]$Arch = "amd64",
     [string]$Root = "."
 )

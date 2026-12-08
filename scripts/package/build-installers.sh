@@ -14,7 +14,7 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-VERSION=${1:-1.2.9}
+VERSION=${1:-1.3.0}
 OUT=${OUT_DIR:-"$ROOT/dist/installers"}
 STAGING="$OUT/.staging"
 

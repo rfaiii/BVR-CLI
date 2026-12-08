@@ -243,17 +243,17 @@ selected path, `.` toggles hidden dot-files, `a` attaches a file, `o` opens the
 external editor, `s` switches project, `ctrl+n` creates a new file, and `esc`
 closes the finder.
 
-The finder uses a responsive panel and reflows with terminal resizes. It keeps
-a two-cell terminal inset, uses the available terminal height while open, and
-is capped at 120 columns. Using the available height deliberately covers the
-large application banner while the Finder is active, giving the list and
-preview more vertical room without changing the global header/logo
-implementation. The block scrollbar beside the file list shows the current
-position when more entries are present.
+The finder uses a responsive panel and reflows with terminal resizes. It keeps a
+one-row inset at the top and a three-row inset at the bottom so its lower border
+never crowds the help and CPU/RAM rows drawn along the bottom edge. It uses the
+available terminal height while open, and is capped at 120 columns. Using the
+available height deliberately covers the large application banner while the
+Finder is active, giving the list and preview more vertical room without
+changing the global header/logo implementation. The block scrollbar beside the
+file list shows the current position when more entries are present.
 
 It can be opened by clicking the **OPEN FILE FINDER** button (folder icon) on
-the landing screen or the compact folder icon in the header, or the
-**CREATE FILE** button (paper icon) on the landing screen for new files.
+the landing screen or the compact folder icon in the header.
 Click **[X]** in the upper-right corner, press `esc`, or click anywhere
 **outside the panel** to close it. The finder keeps its current directory
 and selection when closed and reopened.
@@ -268,8 +268,11 @@ The Finder is intentionally rendered as several fixed regions rather than one
 large ANSI/Lip Gloss row:
 
 - The outer panel is calculated first, including its rounded border and
-  padding. Content width and height are derived by subtracting that frame, so
-  file contents cannot resize or push the panel outside the terminal.
+  padding. Lip Gloss v2 treats `Width`/`Height` as the outer box size, so the
+  panel is rendered with those dimensions while the inner content rectangles
+  are derived by subtracting the frame. This keeps the panel exactly inside the
+  screen and keeps every fixed row on a single line instead of being re-wrapped
+  into extra rows that would push the bottom border out of the draw rectangle.
 - The title row contains the green `BVR FILE FINDER` label and the
   right-aligned `[X]` control. A grey pane-header rule is drawn immediately
   below it, making the top edge of both information panes visible.
@@ -310,6 +313,12 @@ divider or the panel edge. Stabilization proceeded as follows:
    longer consumes the Finder's vertical workspace.
 6. Corrected the scrollbar origin after adding the pane-header row and kept
    mouse hitboxes derived from the final panel geometry.
+7. Lifted the panel two rows clear of the terminal's bottom edge so its lower
+   border no longer sits on the help and CPU/RAM rows.
+8. Rendered the panel with the outer box dimensions. Using the content size
+   wrapped the fixed `─`/help rows into extra lines, which pushed the bottom
+   border past the panel rectangle and made the Finder appear to run off the
+   bottom of the window.
 
 Regression tests cover exact-width rows, carriage-return normalization, RTF-like
 text, unbroken lines, selection visibility, scrollbar movement, close-label
@@ -317,6 +326,104 @@ behavior, and narrow/normal pane-width calculations.
 
 Processes and pinned tabs are intentionally omitted so the finder remains a
 compact companion to the conversation UI.
+
+## First-run tour media
+
+The first-run tour (`internal/ui/model/onboarding.go`) paints a screenshot on
+four of its seven steps. The pictures are embedded in the binary from
+`internal/ui/model/shots/*.png` and mapped to steps in `shotForStep`. A step
+with no mapping renders its caption only, so a missing picture never breaks the
+tour; it just makes the step text-only.
+
+### Asset inventory
+
+| Step | Embedded asset | Source master (`resources/screenshots/`) | Status |
+| --- | --- | --- | --- |
+| Home | `shots/home.png` | `HOMESCREEN-ZOOM.png` | Stale — still shows the removed `CREATE FILE` button |
+| Models | `shots/models.png` | `BVR-CLI-HOME-MENU.png` | Stale — same removed button |
+| File Finder | `shots/commands.png` | `COMMAND-MENU.png` | Placeholder — shows the command palette, not the finder |
+| Notifications | *(none)* | *(none)* | Missing — the step is deliberately text-only |
+| Themes | `shots/themes.png` | `PINK-THEME-MODELS.png` | Stale — same removed button |
+
+Welcome and Complete have no picture by design: Welcome is the tour's own
+heading, Complete is a checklist plus the missing-dependency list.
+
+### What each capture must show
+
+- **Home** — the landing screen with no dialog open: wordmark banner, project
+  path, the three launch buttons, the Beaver mascot, the MODEL/PROVIDER line,
+  NODE + MCPs + Skills, the editor prompt, the help row, and the CPU/RAM bars.
+- **Models** — the same screen with the models catalog open over it
+  (`ctrl+m` / `/models`), which is what the step copy describes.
+- **File Finder** — the `BVR FILE FINDER` panel itself: file list, scrollbar,
+  preview pane, metadata, clipboard line, and the key-help footer. The
+  command-palette capture currently standing in for this step does not show any
+  of that. `resources/screenshots/FILE-FINDER.png` is *not* a candidate: it is a
+  2020x368 "OPEN FILE FINDER" button banner, not a screen.
+- **Notifications** — the notification surface a user actually sees: the
+  status/info line with a message in it, and/or the Notification Style dialog
+  from the Sounds menu. Nothing in `resources/screenshots/` captures this area,
+  which is why the step has no picture.
+- **Themes** — the same screen under a non-default theme. The current asset is
+  the pink theme with the models catalog open, which reads almost identically to
+  the Models step; a capture of the Themes menu itself, or of a different theme,
+  separates the two steps.
+
+### Capture and asset rules
+
+- Masters live in `resources/screenshots/` as `UPPER_SNAKE_CASE.png` at
+  2880x1800 (an 8:5 crop of the app frame, no cursor, no OS window chrome).
+- `scripts/prepare_onboarding_shots.sh` is the only supported way to produce the
+  embedded files: it fits each master inside 960x600 (keeping aspect), strips
+  metadata, and quantizes with `pngquant --quality 60-95`. The four current
+  assets total ~205 KB embedded and each additional capture lands in the same
+  30-40 KB band, which the 1 MiB binary-size tolerance absorbs.
+- PNG is mandatory. `decodeShot` uses `png.Decode`, and only the PNG header is
+  read at layout time via `image.DecodeConfig`.
+- The painted box is capped at 96 cells wide and reserves 24 rows for the step
+  text, so the picture is scaled to the terminal's cell grid and dropped
+  entirely when fewer than 24 columns or 4 rows would be left. In practice that
+  means a 120x40 terminal gets a 51x16 picture and a 150x46 one gets 70x22,
+  while short terminals (80x30 and below) show the caption only.
+- Pictures only paint when the terminal answers kitty graphics or reports at
+  least 256 colors. Under 16 colors, or before capabilities arrive, steps fall
+  back to their captions (and Home falls back to an ASCII mock of the landing
+  screen).
+- `TestTourShotsAreEmbedded` fails if a mapped step names a PNG the generator
+  never wrote, and asserts that Notifications has no picture. Both need updating
+  when a new asset is wired in.
+
+### Wiring a new step picture
+
+1. Drop the master into `resources/screenshots/` and add its
+   `MASTER.png:step.png` pair to the mappings in
+   `scripts/prepare_onboarding_shots.sh` (`pending_mappings` holds the two that
+   are still to be captured, and is skipped with a note while the master is
+   absent).
+2. Run `scripts/prepare_onboarding_shots.sh`, which writes
+   `internal/ui/model/shots/<step>.png`.
+3. Add a `case` to `shotForStep` with the new id and caption.
+4. Update `TestTourShotsAreEmbedded`, then `go test ./internal/ui/model/`.
+
+### Tour audio
+
+The tour itself plays no sound. `STARTUP-SONG-FLAT.wav` already fires at launch,
+so onboarding has audio on the Welcome step by accident of starting the app. If
+individual steps should have a cue, reuse an existing event (`menu-open`,
+`quick-notify-03`) or add a new cue: a mono, 8-bit unsigned PCM, 11.025 kHz
+`*-FLAT.wav` under `audio/sounds/`, an entry in
+`audio/metadata/sound-index.json`, a name in the `internal/ui/audio/native.go`
+switch, and a row in `audio/sounds/README.md`. `INTRO-BOP-01-FLAT.wav` was
+dropped as unreachable in the last audio pass; it is the obvious candidate for
+an onboarding or welcome cue if the studio master is still around.
+
+### Not tour media
+
+The Beaver mascot is ASCII art, not an image. The pill/circle/heart/square PNGs
+in `resources/img/` belong to Image Recognition. Icon sets, the macOS `.icns`,
+and the Windows `.ico` are packaging assets, and
+`internal/ui/notification/bvr-icon.png` is the 128x128 icon base64-encoded into
+OSC 99 notifications. None of them feed the tour.
 
 ## Command menu — architecture and reference
 
@@ -330,7 +437,7 @@ dialog/UI mutation.
 There are two entry points for commands:
 
 1. **Landing Screen Buttons** — `internal/ui/model/landing.go` `landingView()`
-   renders four clickable buttons below the CWD line and above the beaver hero.
+   renders three clickable buttons below the CWD line and above the beaver hero.
 2. **Command Palette** — `internal/ui/dialog/commands.go` `defaultCommands()`
    builds the list of system commands shown when `ctrl+p` (or the Command
    Palette button) is pressed. When a session is active, additional
@@ -344,7 +451,6 @@ There are two entry points for commands:
                     │  ┌──────────┐                          │
                     │  │OPEN CMD  │  click / ctrl+p            │
                     │  │OPEN DIR  │  click / ctrl+o            │
-                    │  │CREATE    │  click / ctrl+n            │
                     │  │IMG RECOG │  click / ctrl+b            │
                     │  └──────────┘                          │
                     │        ┌───────┐                        │
@@ -404,9 +510,8 @@ There are two entry points for commands:
 |---|---------------------|-----------|-----------------|-------------------------------------------------------------|
 | 1 | OPEN COMMANDS       | `ctrl+p`  | `menu-open`     | Opens the command palette dialog (`openCommandsDialog`)     |
 | 2 | OPEN FILE FINDER    | `ctrl+o`  | `menu-open`     | Opens the project file browser dialog (`openFileBrowserDialog`) |
-| 3 | CREATE FILE         | `ctrl+n`  | `quick-notify-02` | Opens the file picker dialog (`NewCreateFile`)              |
-| 4 | IMAGE RECOGNITION   | `ctrl+b`  | `quick-notify-03` | Opens file browser → selects image → runs `bvr lookup-image <path>` |
-| 5 | BEAVER LOGO         | click     | `beaver`        | Triggers beaver boop animation + sound (`triggerBeaverBoop`)  |
+| 3 | IMAGE RECOGNITION   | `ctrl+b`  | `quick-notify-03` | Opens file browser → selects image → runs `bvr lookup-image <path>` |
+| 4 | BEAVER LOGO         | click     | `beaver`        | Triggers beaver boop animation + sound (`triggerBeaverBoop`)  |
 
 ### Command palette — system commands (in order)
 
@@ -622,7 +727,10 @@ User Input (keyboard / mouse)
 
 | File | Role |
 |------|------|
-| `internal/ui/model/landing.go` | Landing screen view with beaver hero + 4 button stack |
+| `internal/ui/model/landing.go` | Landing screen view with beaver hero + 3 button stack |
+| `internal/ui/model/onboarding.go` | First-run tour: steps, copy, dependency report, opt-out |
+| `internal/ui/model/onboarding_images.go` | Tour pictures: embedded assets, cell fit, transmittal, fallbacks |
+| `internal/ui/model/shots/` | Embedded tour screenshots, generated by `scripts/prepare_onboarding_shots.sh` |
 | `internal/ui/model/ui.go` | Main UI model: mouse handling, key handling, `handleDialogAction`, `openDialog`, `playAudio` |
 | `internal/ui/model/keys.go` | KeyMap struct + DefaultKeyMap with all keyboard shortcuts |
 | `internal/ui/dialog/commands.go` | Command palette: `defaultCommands()`, `CommandItem`, search/filter |
@@ -665,7 +773,7 @@ width.
 
 ### Create file
 
-- Press `ctrl+n` or click the paper icon on the landing screen
+- Press `ctrl+n` in the File Finder
 - Browse files and directories in the file picker
 - Press `Esc` or click `[X]` to close
 - Click outside the panel to dismiss

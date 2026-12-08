@@ -44,14 +44,13 @@ func (m *UI) landingView() string {
 		Underline(true).
 		Render(cwd)
 
-	// Home buttons: Command palette launcher, File Finder, Create File,
-	// and Image Recognition, each prefixed with a nerd-font glyph from
-	// the superfile icon set so they read as actionable buttons.
-	// Arranged vertically with a blank line between each for even spacing.
+	// Home buttons: Command palette launcher, File Finder, and Image
+	// Recognition, each prefixed with a nerd-font glyph from the superfile
+	// icon set so they read as actionable buttons. Arranged vertically with
+	// a blank line between each for even spacing.
 	iconColor := t.Header.LogoGradToColor
 	terminalIcon := lipgloss.NewStyle().Foreground(iconColor).Render("\ue795") // superfile icon.Terminal
 	folderIcon := lipgloss.NewStyle().Foreground(iconColor).Render("\uf07b")   // superfile icon.Directory
-	paperIcon := lipgloss.NewStyle().Foreground(iconColor).Render("\uf15b")    // superfile icon.File
 	cameraIcon := lipgloss.NewStyle().Foreground(iconColor).Render("\uf030")   // superfile icon.Camera
 
 	buttonStyle := lipgloss.NewStyle().
@@ -63,12 +62,11 @@ func (m *UI) landingView() string {
 
 	commandButton := buttonStyle.Render(terminalIcon + " " + "OPEN COMMANDS — ctrl+p")
 	folderButton := buttonStyle.Render(folderIcon + " " + "OPEN FILE FINDER — ctrl+o")
-	createButton := buttonStyle.Render(paperIcon + " " + "CREATE FILE — ctrl+n")
 	imageBtn := buttonStyle.Render(cameraIcon + " " + "IMAGE RECOGNITION — ctrl+b")
 
 	// Stack buttons vertically (one above the other) with a blank line
 	// between each for even, balanced spacing.
-	buttons := lipgloss.JoinVertical(lipgloss.Left, commandButton, "", folderButton, "", createButton, "", imageBtn)
+	buttons := lipgloss.JoinVertical(lipgloss.Left, commandButton, "", folderButton, "", imageBtn)
 
 	// Prominent MODEL / PROVIDER line on the homescreen so it's immediately
 	// visible. Uses ACCENT for the values and ALT for the labels.
@@ -108,13 +106,11 @@ func (m *UI) landingView() string {
 	btnTop := landingButtonTop(m.layout.main.Min.Y, lipgloss.Height(cwdStyled))
 	cmdH := lipgloss.Height(commandButton)
 	folderH := lipgloss.Height(folderButton)
-	createH := lipgloss.Height(createButton)
 	imageH := lipgloss.Height(imageBtn)
 	btnGap := 1 // blank line between buttons (from the "" separators)
 	col1Width := lipgloss.Width(commandButton)
 	col2Width := lipgloss.Width(folderButton)
-	col3Width := lipgloss.Width(createButton)
-	col4Width := lipgloss.Width(imageBtn)
+	col3Width := lipgloss.Width(imageBtn)
 	x0 := m.layout.main.Min.X
 
 	y := btnTop
@@ -122,9 +118,7 @@ func (m *UI) landingView() string {
 	y += cmdH + btnGap
 	m.finderButtonRect = image.Rect(x0, y, x0+col2Width, y+folderH)
 	y += folderH + btnGap
-	m.createFileButtonRect = image.Rect(x0, y, x0+col3Width, y+createH)
-	y += createH + btnGap
-	m.imageButtonRect = image.Rect(x0, y, x0+col4Width, y+imageH)
+	m.imageButtonRect = image.Rect(x0, y, x0+col3Width, y+imageH)
 
 	waveWidth := min(56, max(18, width-4))
 	waveLabel := lipgloss.NewStyle().Foreground(alt).Render("GGWAVE NODE LINK  ")

@@ -61,6 +61,7 @@ completions/bvr-cli.*sh
 node_modules/
 
 # Local/experimental files
+/.archify/
 mcp-server/src/mcp_server/__pycache__/
 
 # Internal working documents that are not published to GitHub.

@@ -183,9 +183,8 @@ tool names to specific types:
 
 #### File Picker dialog (`dialog/filepicker.go`)
 
-- `FilePickerID = "filepicker"` — opened via `ctrl+n` in the File Finder,
-  landing screen CREATE FILE button, or
-  `ActionOpenDialog{DialogID: FilePickerID}`.
+- `FilePickerID = "filepicker"` — opened via `ctrl+n` in the File Finder
+  or `ActionOpenDialog{DialogID: FilePickerID}`.
 - Uses `charm.land/bubbles/v2/filepicker` for file/directory browsing.
 - Supports image previewing (with `image/jpeg` and `image/png` registered).
 - Title reads "New File" (not "Add Image").

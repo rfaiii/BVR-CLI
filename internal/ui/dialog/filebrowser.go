@@ -366,26 +366,47 @@ func (f *FileBrowser) HandleMsg(msg tea.Msg) Action {
 	return nil
 }
 
+// Finder screen insets, in cells, for the outer panel. The bottom inset is
+// deliberately larger than the top one: the finder stops a couple of rows
+// above the terminal's last line so its lower border no longer crowds the help
+// and CPU/RAM rows that the application draws along the bottom edge.
+const (
+	finderTopInset    = 1
+	finderBottomInset = 3
+	finderMaxWidth    = 120
+)
+
+// finderPanelRect returns the finder's outer panel rectangle. Callers render
+// the panel with these outer dimensions and derive the content rectangles by
+// subtracting the border and padding frame.
+func finderPanelRect(area uv.Rectangle) uv.Rectangle {
+	width := min(max(1, area.Dx()-2), finderMaxWidth)
+	height := max(1, area.Dy()-finderTopInset-finderBottomInset)
+	minX := area.Min.X + max(0, (area.Dx()-width)/2)
+	minY := area.Min.Y + finderTopInset
+	return image.Rect(minX, minY, minX+width, minY+height)
+}
+
 func (f *FileBrowser) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
-	// Calculate the outer rectangle first. Lip Gloss Width/Height apply to the
-	// content box, so subtract the border and padding before rendering. This
-	// keeps the final panel inside the terminal regardless of file contents.
+	// Calculate the outer rectangle first. Lip Gloss Width/Height set the outer
+	// box size in v2 (border and padding included), so the panel is sized with
+	// these dimensions and the content box is derived by subtracting the frame.
+	// This keeps the final panel inside the terminal regardless of file contents.
 	panelTheme := f.com.Styles.Dialog.FileBrowser
 	panelStyle := panelTheme.Panel.
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(panelTheme.Border.GetForeground()).
 		Padding(1)
-	// Use the available vertical space while retaining a small terminal inset.
-	// This intentionally covers the large application banner while the Finder is
+	// Use the available vertical space between the insets above. This
+	// intentionally covers the large application banner while the Finder is
 	// open, giving both panes more room without changing the global header.
-	width := min(max(1, area.Dx()-2), 120)
-	height := max(1, area.Dy()-2)
+	panel := finderPanelRect(area)
+	width, height := panel.Dx(), panel.Dy()
 	contentW := max(1, width-panelStyle.GetHorizontalFrameSize())
 	contentH := max(1, height-panelStyle.GetVerticalFrameSize())
-	center := common.CenterRect(area, width, height)
-	f.panelRect = center
-	contentX := center.Min.X + 1 + 1
-	contentY := center.Min.Y + 1 + 1
+	f.panelRect = panel
+	contentX := panel.Min.X + panelStyle.GetHorizontalFrameSize()/2
+	contentY := panel.Min.Y + panelStyle.GetVerticalFrameSize()/2
 
 	// Reserve fixed rows for the title, pane header rule, divider, and footer. The
 	// remaining body is a fixed-height, two-pane viewport; long paths and previews
@@ -486,10 +507,12 @@ func (f *FileBrowser) Draw(scr uv.Screen, area uv.Rectangle) *tea.Cursor {
 			contentLines = append(contentLines, panelTheme.Footer.Render(line))
 		}
 	}
-	// Every row is fixed before styling; apply the known content dimensions once
-	// so the outer panel cannot grow when preview text changes.
-	view := panelStyle.Width(contentW).Height(contentH).Render(strings.Join(contentLines, "\n"))
-	panel := common.CenterRect(area, width, height)
+	// Every row is fixed before styling; apply the known outer dimensions once
+	// so the outer panel cannot grow when preview text changes. Rendering with
+	// the outer width keeps the wrap column equal to contentW, so the fixed rows
+	// are never re-wrapped into extra lines that would push the bottom border
+	// past the panel's draw rectangle.
+	view := panelStyle.Width(width).Height(height).Render(strings.Join(contentLines, "\n"))
 	actualContentX := panel.Min.X + panelStyle.GetHorizontalFrameSize()/2
 	actualContentY := panel.Min.Y + panelStyle.GetVerticalFrameSize()/2
 	f.contentRect = image.Rect(actualContentX, actualContentY+titleH+paneHeaderH, actualContentX+leftW, actualContentY+titleH+paneHeaderH+bodyH)

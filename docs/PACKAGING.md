@@ -45,11 +45,10 @@ What `build-installers.sh` actually puts in each package today:
 - Bash, zsh, and fish completions from `packaging/nfpm/completions/`
 - Man page `packaging/nfpm/manpages/bvr-cli.1.gz`
 
-Icon assets in `resources/icons/` and `packaging/icons/` are **not** installed
-by any package format here. A terminal TUI has no desktop entry to point at
-them, so nothing in the current pipeline consumes them; wiring up an optional
-`.desktop`/hicolor-icon install for the deb is unfinished work, not a
-present-day behavior.
+Icon assets in `resources/icons/` are **not** installed by any package format
+here. A terminal TUI has no desktop entry to point at them, so nothing in the
+current pipeline consumes them; wiring up an optional `.desktop`/hicolor-icon
+install for the deb is unfinished work, not a present-day behavior.
 
 ## Notes
 
@@ -75,7 +74,7 @@ present-day behavior.
   `ElevationRequirement: user` accurate. Before 1.2.7 the artifact published
   under that name was the bare console binary, so winget would have "installed"
   it by launching the TUI.
-- `./scripts/package/build-beta-packages.sh 1.2.9` creates portable
+- `./scripts/package/build-beta-packages.sh 1.3.0` creates portable
   tar/zip archives for six OS/arch pairs plus the Arch packages, for smoke
   testing on target machines.
 - The GoReleaser configuration produces Linux `deb`, `rpm`, `apk`, and
@@ -121,9 +120,9 @@ python3 scripts/update_icons.py ~/Desktop/BVR-CLI/V127/ICONS/bvr-cli-AppIcons
 The source directory must contain the iOS asset-catalog names
 (`Icon-20.png` … `Icon-1024.png`); the script validates each pixel size
 before writing anything. Everything else is derived from `Icon-1024.png`:
-the iOS `Assets.xcassets` set, the `packaging/icons/` staging copies, the
-`resources/icons/ios/` generator set, `bvr-icon.icns`, `bvr-icon.ico`, and
-the 128×128 PNG embedded for OSC 99 notifications.
+the iOS `Assets.xcassets` set, the `resources/icons/ios/` generator set,
+`bvr-icon.icns`, `bvr-icon.ico`, and the 128×128 PNG embedded for OSC 99
+notifications.
 
 Icons are composited onto black with the alpha channel dropped: the App
 Store rejects a 1024 image with transparency, and the source exports carry
@@ -201,6 +200,12 @@ old lowercase name would not have resolved.
 
 Use the homescreen and command menu images in the root README. The remaining
 images are supporting references for feature and design documentation.
+
+The first-run tour does not embed these masters directly: it ships resized,
+quantized derivatives in `internal/ui/model/shots/`, produced by
+`scripts/prepare_onboarding_shots.sh`. See
+[UI.md](UI.md#first-run-tour-media) for the tour asset inventory, the capture
+guide for the missing captures, and the wiring steps for a new step picture.
 
 ### Future media
 

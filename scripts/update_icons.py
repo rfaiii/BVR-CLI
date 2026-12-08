@@ -5,8 +5,8 @@ Usage: scripts/update_icons.py <source-dir>
 
 <source-dir> must contain the iOS asset-catalog names (Icon-20.png ...
 Icon-1024.png). Everything else is derived from the 1024 master: the
-desktop .icns/.ico, the tool-style resources/icons/ios set, the packaging
-staging copies, and the PNG embedded for OSC 99 notifications.
+desktop .icns/.ico, the tool-style resources/icons/ios set, and the PNG
+embedded for OSC 99 notifications.
 
 iOS app icons are flattened onto black with no alpha channel -- the App
 Store rejects a 1024 image with transparency, and the source exports put
@@ -100,11 +100,6 @@ def main() -> None:
     for name in CATALOG:
         save(flatten(Image.open(src_dir / name)),
              ROOT / "mobile-cli/ios/BvrCompanion/BvrCompanion/Assets.xcassets/AppIcon.appiconset" / name)
-
-    print("\npackaging staging")
-    for name in CATALOG:
-        save(flatten(Image.open(src_dir / name)), ROOT / "packaging/icons" / name)
-    save(master, ROOT / "packaging/icons/bvr-cli-1024.png")
 
     print("\ndesktop master + iOS generator set")
     for name in ("bvr-logo-1024.png", "bvr-icon-00.png"):

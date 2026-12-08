@@ -5,6 +5,16 @@ registry, the HTTP/WebSocket/SSH transport protocols, and GGWave audio
 pairing. It merges the former `NODE_TRANSPORTS.md`, `NODE_HTTP_PROTOCOL.md`,
 `NODE_WEBSOCKET_PROTOCOL.md`, `NODE_SSH_TRANSPORT.md`, and `GGWAVE.md`.
 
+## Rex Commander integration boundary
+
+BVR NODE is a BVR device command/files and streaming capability, not a
+Commander project/task-assignment protocol. Its bearer token does not establish
+Commander agent identity or project-scoped authorization, and the HTTP listener
+does not terminate TLS. Commander remains loopback-only; do not treat NODE
+endpoints as a shortcut for task assignment, progress, directives, reports, or
+review. See the [cross-product integration guide](../../REX_COMMANDER/BVR_REX_INTEGRATION.md)
+in the paired local checkout for the selected protocol boundary and status.
+
 ## Transport overview
 
 BVR supports one device registry with four transport adapters:
