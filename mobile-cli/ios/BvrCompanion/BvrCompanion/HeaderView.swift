@@ -9,6 +9,7 @@ struct HeaderView: View {
             // Badges matching web prototype
             HStack(spacing: 12) {
                 Button {
+                    Haptics.light()
                     showNodePicker = true
                 } label: {
                     BadgeView(icon: "network",

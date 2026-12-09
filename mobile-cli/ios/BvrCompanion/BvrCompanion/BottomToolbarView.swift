@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct BottomToolbarView: View {
+    @Environment(MockStore.self) private var store
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             // Command indicator
@@ -21,25 +23,42 @@ struct BottomToolbarView: View {
             
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    BottomButton(title: "OPEN\nFILE FINDER", icon: "folder")
-                    BottomButton(title: "OPEN\nMODEL")
-                    BottomButton(title: "SWITCH\nMODEL")
-                    BottomButton(title: "REFRESH")
-                    BottomButton(title: "MORE\nOPTIONS")
+                    BottomButton(title: "OPEN\nFILE FINDER", icon: "folder", action: hapticOnly)
+                    BottomButton(title: "OPEN\nMODEL", action: toggleModels)
+                    BottomButton(title: "SWITCH\nMODEL", action: toggleModels)
+                    BottomButton(title: "REFRESH", action: refresh)
+                    BottomButton(title: "MORE\nOPTIONS", action: hapticOnly)
                 }
                 .padding(.horizontal)
             }
         }
         .padding(.bottom, 10)
     }
+
+    private func toggleModels() {
+        Haptics.selection()
+        withAnimation(.easeInOut(duration: 0.2)) {
+            store.modelListExpanded.toggle()
+        }
+    }
+
+    private func refresh() {
+        Haptics.medium()
+        store.refreshMCP()
+    }
+
+    private func hapticOnly() {
+        Haptics.light()
+    }
 }
 
 struct BottomButton: View {
     var title: String
     var icon: String? = nil
-    
+    var action: () -> Void = {}
+
     var body: some View {
-        Button(action: {}) {
+        Button(action: action) {
             HStack(spacing: 4) {
                 if let icon = icon {
                     Image(systemName: icon)
@@ -57,6 +76,8 @@ struct BottomButton: View {
                 RoundedRectangle(cornerRadius: 8)
                     .stroke(Theme.border, lineWidth: 1)
             )
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
 }

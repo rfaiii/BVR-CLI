@@ -51,6 +51,9 @@ class MockStore {
     var isReady: Bool { node.isConnected }
     var selectedTaskType: Int = 0 // 0 for Large, 1 for Small
     var currentModelName: String = "OpenAI: GPT-5.6 Luna Pro"
+    /// Drives the model list disclosure. Lives on the store so the bottom
+    /// toolbar's model buttons and the list header stay in agreement.
+    var modelListExpanded: Bool = false
     
     var models: [AIModel] = [
         AIModel(name: "ornith:latest", subtitle: "(Ollama - Local)", status: .ready)

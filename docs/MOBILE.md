@@ -59,6 +59,11 @@ mobile-cli/
 - **iOS Companion App** in `mobile-cli/ios/BvrCompanion/` builds for the
   iOS 26.5 simulator with Xcode 26.6. Chat, CPU, RAM, and the model list still
   render `MockStore` data. NODE connect and the MCP URL do not.
+- **Touch gestures are native**, provided by `BvrCompanion/TouchKit.swift`:
+  haptics on every tap, long-press to copy or share a chat message, swipe the
+  model list or the command palette to dismiss it, selectable transcript text,
+  and a keyboard that dismisses on scroll. The bottom toolbar's model buttons
+  drive the same disclosure as the list header.
 - **NODE host connection is real**: `NodeDiscovery` browses `_bvr._tcp`,
   `NodeClient` speaks the `/v1/node/ws` frame protocol, and `NodeStore` plus
   `NodePickerView` (opened from the header badge) hold the host list, the

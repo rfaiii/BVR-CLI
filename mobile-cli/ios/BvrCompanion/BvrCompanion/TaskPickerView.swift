@@ -6,6 +6,7 @@ struct TaskPickerView: View {
     var body: some View {
         HStack(spacing: 0) {
             Button(action: {
+                Haptics.selection()
                 store.selectedTaskType = 0
             }) {
                 Text("Large Task")
@@ -16,6 +17,7 @@ struct TaskPickerView: View {
             }
             
             Button(action: {
+                Haptics.selection()
                 store.selectedTaskType = 1
             }) {
                 Text("Small Task")

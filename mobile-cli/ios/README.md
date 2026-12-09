@@ -70,6 +70,7 @@ skips unless a NODE agent is already listening and the runner has
 | `MCPEndpoint.swift` | chooses the MCP SSE URL from an override or the NODE host |
 | `MCPClient.swift` | FastMCP SSE client. It does not hardcode `127.0.0.1` |
 | `MockStore.swift` | chat, CPU, RAM, and the model list. NODE and MCP are live |
+| `TouchKit.swift` | haptics, clipboard copy, and the reusable swipe-to-act modifier |
 
 ## Connecting to a host
 

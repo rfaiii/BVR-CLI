@@ -11,7 +11,7 @@ struct ChatInputBar: View {
             
             HStack(spacing: 12) {
                 // Upload button
-                Button(action: {}) {
+                Button(action: { Haptics.light() }) {
                     Image(systemName: "plus")
                         .foregroundColor(Theme.primary)
                         .font(.system(size: 20))
@@ -38,6 +38,7 @@ struct ChatInputBar: View {
                     }
                     .onSubmit {
                         guard !text.isEmpty else { return }
+                        Haptics.medium()
                         if text.hasPrefix("/") {
                             let cmd = String(text.dropFirst()).trimmingCharacters(in: .whitespacesAndNewlines)
                             store.executeCommand(cmd)
@@ -49,7 +50,7 @@ struct ChatInputBar: View {
                     }
                 
                 // Share button
-                Button(action: {}) {
+                Button(action: { Haptics.light() }) {
                     Image(systemName: "square.and.arrow.up")
                         .foregroundColor(Theme.primary)
                         .font(.system(size: 20))

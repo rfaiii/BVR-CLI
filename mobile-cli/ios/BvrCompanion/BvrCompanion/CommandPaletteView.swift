@@ -27,6 +27,7 @@ struct CommandPaletteView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(filteredCommands) { cmd in
                             Button(action: {
+                                Haptics.selection()
                                 store.executeCommand(cmd.command)
                                 text = ""
                                 isVisible = false
@@ -69,6 +70,12 @@ struct CommandPaletteView: View {
                     .stroke(Theme.border, lineWidth: 1)
             )
             .shadow(color: Color.black.opacity(0.2), radius: 10, y: -5)
+            // Flick the palette down to dismiss it without touching the field.
+            .onSwipe(.down, threshold: 40) {
+                Haptics.light()
+                isVisible = false
+                text = ""
+            }
             .padding(.horizontal)
             .padding(.bottom, 8)
         }
